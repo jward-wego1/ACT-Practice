@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ACT Grammar Gauntlet</title>
+<meta name="claude:search" content="A 50-question interactive ACT English practice game. Players answer multiple-choice grammar questions on commas, redundancy, sentence boundaries, verb agreement, modifiers, and punctuation between clauses, earning points and streak bonuses. It looks like a clean quiz card game with a final score breakdown by skill.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1d2433;--mut:#657089;--acc:#3b5bdb;--ok:#2b8a3e;--okbg:#e3f6e8;--bad:#c92a2a;--badbg:#fde8e8;--bd:#dcd8cc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141824;--card:#1e2435;--ink:#eef0f6;--mut:#9aa4bd;--acc:#7c93ff;--ok:#69db7c;--okbg:#17321f;--bad:#ff8787;--badbg:#3a1c1c;--bd:#333d57}}
+:root[data-theme="dark"]{--bg:#141824;--card:#1e2435;--ink:#eef0f6;--mut:#9aa4bd;--acc:#7c93ff;--ok:#69db7c;--okbg:#17321f;--bad:#ff8787;--badbg:#3a1c1c;--bd:#333d57}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:30px;margin:8px 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;margin-top:14px}
+.top{display:flex;justify-content:space-between;font:600 14px system-ui,sans-serif;color:var(--mut)}
+.bar{height:8px;background:var(--bd);border-radius:6px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.tag{display:inline-block;font:700 12px system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
+.stem{font-size:20px;margin:0 0 14px}
+.blank{border-bottom:2px solid var(--ink);padding:0 22px;margin:0 3px}
+.opt{display:block;width:100%;text-align:left;font:16px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--ink);border:2px solid var(--bd);border-radius:10px;padding:12px 14px;margin:8px 0;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt b{display:inline-block;width:24px;color:var(--mut)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.fb{font:15px/1.5 system-ui,sans-serif;margin-top:12px}
+.btn{font:700 16px system-ui,sans-serif;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 22px;cursor:pointer;margin-top:12px}
+:root:not([data-theme="light"]) .btn{color:#10142a}
+.hide{display:none}
+.row{display:flex;align-items:center;gap:10px;font:14px system-ui,sans-serif;margin:8px 0}
+.row span:first-child{width:130px}.row .bar{flex:1;margin:0}
+.big{font-size:44px;font-weight:700;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>✏️ ACT Grammar Gauntlet</h1>
+<div id="start" class="card">
+<p>50 questions on commas, redundancy, sentence boundaries, verb agreement, modifiers, and punctuation between clauses. Earn 10 points per correct answer plus a streak bonus. Questions are shuffled every round.</p>
+<button class="btn" onclick="begin()">Start game</button>
+</div>
+<div id="game" class="hide">
+<div class="top"><span id="prog"></span><span id="score"></span><span id="streak"></span></div>
+<div class="bar"><i id="pb"></i></div>
+<div class="card">
+<div class="tag" id="cat"></div>
+<p class="stem" id="stem"></p>
+<div id="opts"></div>
+<div class="fb hide" id="fb"></div>
+<button class="btn hide" id="next" onclick="next()">Next →</button>
+</div>
+</div>
+<div id="end" class="hide card">
+<div class="tag">Final score</div>
+<div class="big" id="fs"></div>
+<p id="rank"></p>
+<div id="break"></div>
+<button class="btn" onclick="begin()">Play again</button>
+</div>
+</div>
+<script>
+var CATS=["Commas","Redundancy","Sentence boundaries","Verb agreement","Modifiers","Clause punctuation"];
+var Q=[
+[0,"My oldest brother ___ is visiting next week.",[", who lives in Denver,","who lives in Denver,",", who lives in Denver","who lives in Denver"],0,"A person with only one “oldest brother” needs no identifying clause, so the clause is nonessential and takes commas on both sides."],
+[0,"___ we grabbed dinner downtown.",["Before the concert began","Before the concert began,","Before the concert, began","Before the concert began;"],1,"An introductory dependent clause is followed by a comma."],
+[0,"She wore a ___ jacket to the game.",["bright, comfortable","bright comfortable","bright; comfortable","bright, comfortable,"],0,"Bright and comfortable are coordinate adjectives (you could say “comfortable and bright”), so they need a comma between them."],
+[0,"Dr. Patel ___ won a national award.",[", my chemistry teacher,","my chemistry teacher,",", my chemistry teacher","my chemistry teacher"],0,"The appositive is nonessential, so it is set off by a pair of commas."],
+[0,"The reason I was late ___ that my bus broke down.",["is, that","is that","is; that","is, because"],1,"No comma belongs between a verb and its complement."],
+[0,"Any student ___ may leave early.",["who finishes the exam,","who finishes the exam",", who finishes the exam",", who finishes the exam,"],1,"“Who finishes the exam” is essential to identify which students, so no commas."],
+[0,"The storm was strong ___ the power stayed on.",[", but","but","; but",", but,"],0,"Use a comma before a coordinating conjunction joining two independent clauses."],
+[0,"___ skipped breakfast.",["Running late Maya","Running late, Maya","Running, late Maya","Running late; Maya"],1,"An introductory participial phrase is followed by a comma."],
+[0,"The second trial ___ failed completely.",[", however,","however",", however","however,"],0,"“However” interrupting a sentence is set off by commas on both sides."],
+[1,"The ___ of the experiment surprised the researchers.",["final outcome","end result","result","final end result"],2,"“Result” alone says it all; “final,” “end,” and “outcome” repeat the idea."],
+[1,"The instructions were ___ to follow.",["easy and simple","simple and uncomplicated","easy","easy and not hard"],2,"The other choices say the same thing twice."],
+[1,"Please ___ at 5 p.m.",["return back","return","go back again","return again back"],1,"“Return” already means to come back."],
+[1,"My ___ is to graduate with honors.",["future goal","goal","future goals ahead","goal for the future ahead"],1,"Goals are always about the future, so extra words are redundant."],
+[1,"The ___ were identical.",["two twins","twins","pair of two twins","twins, both of them,"],1,"Twins are always two."],
+[1,"The company plans to ___ its profits this year.",["increase up","increase","raise up higher","increase more"],1,"“Up” and “more” repeat what “increase” already means."],
+[1,"I ___ that school should start later.",["personally believe in my opinion","believe","think in my opinion","believe personally speaking"],1,"“I believe” already signals opinion."],
+[1,"Her ___ made her the best candidate.",["past history of previous experience","experience","past experience from before","previous past experience"],1,"“Experience” is already in the past."],
+[2,"The bus was late ___ we missed the first act.",[", therefore,","; therefore,"," therefore,",", therefore"],1,"A conjunctive adverb joining two independent clauses needs a semicolon before it and a comma after it."],
+[2,"We waited for an hour ___ the doors never opened.",[", and",", the","; and"," and the"],0,"Two independent clauses joined by “and” take a comma before it. Option B is a comma splice."],
+[2,"Marcus stayed late to finish the project ___ because he wanted it to be perfect.",[". Because",", because","; because",": because"],1,"A dependent clause cannot stand alone; join it with a comma."],
+[2,"The dog barked at the mail carrier. ___",["Running down the street.","Then it ran down the street.","Because it ran down the street.","Running down the street, and barking."],1,"Only B is a complete sentence."],
+[2,"Our team practiced every day ___ we won the title.",[",","so",", so","; so"],2,"Use a comma before the coordinating conjunction “so.”"],
+[2,"I wanted to attend the festival ___ my schedule was too full.",[", but",", my"," my",", yet,"],0,"A comma plus “but” correctly joins two independent clauses."],
+[2,"The lecture was long ___ the students stayed engaged.",[", nevertheless,"," nevertheless,",", nevertheless","; nevertheless,"],3,"Semicolon before and comma after a conjunctive adverb."],
+[2,"Every morning, Priya jogs ___ she says it clears her mind.",[", she","; she"," she",", and she, "],1,"A semicolon can join two related independent clauses. A comma alone would be a splice."],
+[2,"Although the rain had stopped ___ the field was too wet to play on.",[";",",",".",":"],1,"A comma follows an introductory dependent clause."],
+[3,"The group of students ___ waiting outside.",["are","is","were","have been"],1,"The subject is “group,” which is singular."],
+[3,"Neither the teacher nor the students ___ ready.",["is","was","are","has been"],2,"With neither/nor, the verb agrees with the closer subject, “students.”"],
+[3,"Each of the players ___ a new uniform.",["have","has","were","are"],1,"“Each” is singular."],
+[3,"The box of old photographs ___ in the attic.",["are","were","is","have been"],2,"The subject is “box,” not “photographs.”"],
+[3,"There ___ several reasons for the delay.",["is","was","has been","were"],3,"In an inverted sentence the subject, “reasons,” comes after the verb and is plural."],
+[3,"Mathematics ___ my favorite subject.",["are","were","is","have been"],2,"Names of school subjects ending in -ics take singular verbs."],
+[3,"The author, along with her editors, ___ the book tour.",["are planning","is planning","plan","have planned"],1,"“Along with her editors” is not part of the subject; “author” is singular."],
+[3,"Either the coach or the captains ___ the plays.",["calls","call","is calling","has called"],1,"The closer subject, “captains,” is plural."],
+[4,"Walking to school, ___",["the rain soaked my backpack.","my backpack was soaked by the rain.","I was caught in the rain.","rain began to fall on my backpack."],2,"Only “I” can logically be walking. The others leave the modifier dangling."],
+[4,"Having finished the exam, ___",["the pencil was put down.","Ava put down her pencil.","time seemed to slow.","the room felt silent to everyone."],1,"Ava is the one who finished the exam."],
+[4,"We saw a deer ___.",["driving home from the game","while we were driving home from the game","driving a car","being home"],1,"Adding a subject and verb clears up who was driving."],
+[4,"Hanging on the wall, ___",["Ms. Chen admired the painting.","the painting caught Ms. Chen’s eye.","Ms. Chen’s eye was caught.","admiration filled Ms. Chen."],1,"The painting is what hangs on the wall."],
+[4,"Tired after the long game, ___",["the bus ride felt endless to the players.","the players found the bus ride endless.","the long game ended.","the bus ride was tiring."],1,"The players are the ones who are tired."],
+[4,"Anna put ___.",["the flowers on the table she bought","the flowers she bought on the table","on the table the flowers she bought","the flowers on the table that she bought,"],1,"Keep “she bought” right next to “flowers,” the noun it modifies."],
+[4,"To improve her score, ___",["Ria took extra practice tests.","extra practice tests were taken by Ria.","practice tests were Ria’s plan.","taking tests helped."],0,"Ria is the one improving her score; the others dangle the modifier."],
+[4,"Stuck in traffic, ___",["the concert started without us.","the start of the concert was missed.","the concert was missed.","we missed the start of the concert."],3,"“We” were stuck in traffic."],
+[5,"The roads were icy ___ however, the buses still ran.",[",",";",":",""],1,"A semicolon goes before the conjunctive adverb “however.”"],
+[5,"She had one goal ___ to win the state title.",[";",":",",","—and"],1,"A colon after a complete sentence introduces an explanation."],
+[5,"He packed three items ___ a map, a compass, and a flashlight.",[";",",",":","—and"],2,"A colon introduces a list after a complete clause."],
+[5,"The film was long ___ it was also moving.",[", it","; it",": it",". it"],1,"A semicolon joins two closely related independent clauses."],
+[5,"Which sentence is punctuated correctly?",["Our club has three officers: president, treasurer, and secretary.","Our club has: president, treasurer, and secretary.","Our club has three officers; president, treasurer, and secretary.","Our club has three officers, president, treasurer, and secretary."],0,"A colon must follow a complete independent clause."],
+[5,"Which sentence is punctuated correctly?",["I love tennis; because it’s fast.","I love tennis; it’s fast and exciting.","I love tennis: and it’s fast.","I love tennis, it’s fast."],1,"Semicolons join independent clauses. A is a fragment, C misuses a colon, D is a splice."],
+[5,"Which sentence uses dashes correctly?",["The result—surprising to all—changed everything.","The result—surprising to all, changed everything.","The result, surprising to all— changed everything.","The result—surprising—to all changed everything."],0,"Dashes set off an interruption in matching pairs."],
+[5,"I wanted pizza; ___ we ordered Thai.",["but","however,","however","and,"],1,"After a semicolon, use a conjunctive adverb followed by a comma."]
+];
+var L=["A","B","C","D"],run=[],i=0,pts=0,st=0,best=0,ans=false,tally;
+function $(x){return document.getElementById(x)}
+function begin(){
+ run=Q.slice();for(var k=run.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=run[k];run[k]=run[j];run[j]=t}
+ i=0;pts=0;st=0;best=0;tally=CATS.map(function(){return[0,0]});
+ $("start").classList.add("hide");$("end").classList.add("hide");$("game").classList.remove("hide");show();
+}
+function show(){
+ var q=run[i];ans=false;
+ $("prog").textContent="Question "+(i+1)+" of "+run.length;
+ $("score").textContent="Score: "+pts;
+ $("streak").textContent=st>1?"🔥 "+st+" streak":"";
+ $("pb").style.width=(i/run.length*100)+"%";
+ $("cat").textContent=CATS[q[0]];
+ $("stem").innerHTML=q[1].split("___").join('<span class="blank"></span>');
+ var o=$("opts");o.innerHTML="";
+ q[2].forEach(function(t,n){
+  var b=document.createElement("button");b.className="opt";
+  var l=document.createElement("b");l.textContent=L[n]+".";
+  b.appendChild(l);b.appendChild(document.createTextNode(t===""?"(no punctuation)":t));
+  b.onclick=function(){pick(n)};o.appendChild(b);
+ });
+ $("fb").classList.add("hide");$("next").classList.add("hide");
+}
+function pick(n){
+ if(ans)return;ans=true;
+ var q=run[i],bs=$("opts").children,right=n===q[3];
+ tally[q[0]][1]++;
+ for(var k=0;k<bs.length;k++){bs[k].disabled=true}
+ bs[q[3]].classList.add("ok");
+ if(right){tally[q[0]][0]++;st++;best=Math.max(best,st);var g=10+Math.min(st-1,5)*2;pts+=g;
+  $("fb").textContent="✅ Correct! +"+g+" points. "+q[4]}
+ else{bs[n].classList.add("bad");st=0;$("fb").textContent="❌ Not quite. "+q[4]}
+ $("score").textContent="Score: "+pts;$("streak").textContent=st>1?"🔥 "+st+" streak":"";
+ $("fb").classList.remove("hide");
+ var nb=$("next");nb.textContent=i===run.length-1?"See results":"Next →";nb.classList.remove("hide");
+}
+function next(){i++;if(i>=run.length){finish()}else show()}
+function finish(){
+ $("game").classList.add("hide");$("end").classList.remove("hide");
+ var c=tally.reduce(function(a,t){return a+t[0]},0);
+ $("fs").textContent=pts+" pts";
+ var r=c>=45?"Grammar Grandmaster":c>=38?"Comma Commander":c>=30?"Sentence Smith":c>=20?"Rising Writer":"Keep practicing";
+ $("rank").textContent=r+" — "+c+" of "+run.length+" correct. Best streak: "+best+".";
+ var h=$("break");h.innerHTML="";
+ tally.forEach(function(t,n){
+  var d=document.createElement("div");d.className="row";
+  var a=document.createElement("span");a.textContent=CATS[n];
+  var b=document.createElement("div");b.className="bar";var f=document.createElement("i");
+  f.style.width=(t[1]?t[0]/t[1]*100:0)+"%";b.appendChild(f);
+  var s=document.createElement("span");s.textContent=t[0]+"/"+t[1];
+  d.appendChild(a);d.appendChild(b);d.appendChild(s);h.appendChild(d);
+ });
+}
+</script>
+</body>
+</html>
